@@ -1,1 +1,112 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>絵文字だけで天気を表現するウェブアプリ</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🌤 絵文字天気 絵文字だけで天気を表現するウェブアプリ</h1><p class="sub">emoji-weather-jp</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>絵文字天気予報</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Hiragino Kaku Gothic ProN',sans-serif;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#e0e0e0;min-height:100vh;padding:1.5rem}
+.container{max-width:700px;margin:0 auto}
+h1{text-align:center;font-size:1.8rem;margin-bottom:.2rem}
+.sub{text-align:center;color:#667;font-size:.85rem;margin-bottom:1.2rem}
+.current-city{text-align:center;margin-bottom:1.5rem}
+.city-name{font-size:1.1rem;color:#88aaff}
+.big-emoji{font-size:5rem;line-height:1.1;margin:.3rem 0;animation:bounce 3s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.big-temp{font-size:2.8rem;font-weight:800}
+.big-desc{color:#889;font-size:1rem;margin-bottom:.5rem}
+.detail-row{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.detail-item{text-align:center}
+.detail-icon{font-size:1.3rem}
+.detail-val{font-size:.9rem;font-weight:600}
+.detail-label{font-size:.7rem;color:#667}
+.forecast{display:flex;gap:.5rem;overflow-x:auto;padding:.5rem 0;margin-bottom:1.5rem}
+.forecast-item{flex:0 0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.6rem .8rem;text-align:center;min-width:70px;transition:transform .2s}
+.forecast-item:hover{transform:translateY(-3px)}
+.forecast-time{font-size:.7rem;color:#667}
+.forecast-emoji{font-size:1.5rem;margin:.2rem 0}
+.forecast-temp{font-size:.85rem;font-weight:700}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.city-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1rem;cursor:pointer;transition:all .3s;text-align:center}
+.city-card:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
+.city-card.active{background:rgba(100,150,255,.1);border-color:#4488ff}
+.cc-name{font-size:.85rem;margin-bottom:.3rem;color:#aac}
+.cc-emoji{font-size:2rem}
+.cc-temp{font-size:1.1rem;font-weight:700;margin-top:.2rem}
+.cc-desc{font-size:.7rem;color:#778}
+.section-title{font-size:.9rem;color:#88aaff;margin-bottom:.6rem;font-weight:600}
+@media(max-width:500px){.big-emoji{font-size:3.5rem}.big-temp{font-size:2rem}.cities{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>絵文字天気予報</h1>
+  <p class="sub">日本の主要都市の天気を絵文字でお届け</p>
+  <div class="current-city" id="current"></div>
+  <div class="forecast" id="forecast"></div>
+  <div class="section-title">都市を選択</div>
+  <div class="cities" id="cities"></div>
+</div>
+<script>
+const W={sunny:{emoji:'☀️',desc:'晴れ',bg:'#ff8c00'},cloudy:{emoji:'☁️',desc:'曇り',bg:'#8899aa'},rainy:{emoji:'🌧️',desc:'雨',bg:'#5577aa'},thunder:{emoji:'⛈️',desc:'雷雨',bg:'#445577'},snowy:{emoji:'🌨️',desc:'雪',bg:'#aabbcc'},foggy:{emoji:'🌫️',desc:'霧',bg:'#778899'},partlyCloudy:{emoji:'⛅',desc:'晴れ時々曇り',bg:'#cc9944'},windy:{emoji:'💨',desc:'強風',bg:'#77aacc'}};
+const cities=[
+  {name:'東京',w:'partlyCloudy',temp:14,high:17,low:8,hum:55,wind:3.2,rain:10},
+  {name:'大阪',w:'sunny',temp:16,high:19,low:10,hum:48,wind:2.8,rain:5},
+  {name:'札幌',w:'snowy',temp:-2,high:1,low:-6,hum:72,wind:4.5,rain:80},
+  {name:'福岡',w:'rainy',temp:13,high:15,low:9,hum:78,wind:3.8,rain:70},
+  {name:'名古屋',w:'sunny',temp:15,high:18,low:9,hum:50,wind:2.5,rain:0},
+  {name:'仙台',w:'cloudy',temp:8,high:11,low:4,hum:62,wind:3.0,rain:30},
+  {name:'広島',w:'partlyCloudy',temp:14,high:17,low:10,hum:58,wind:2.2,rain:15},
+  {name:'那覇',w:'sunny',temp:23,high:25,low:20,hum:70,wind:5.1,rain:5},
+  {name:'京都',w:'cloudy',temp:13,high:16,low:8,hum:55,wind:1.8,rain:20},
+  {name:'横浜',w:'partlyCloudy',temp:14,high:16,low:9,hum:58,wind:3.5,rain:10},
+  {name:'神戸',w:'sunny',temp:15,high:18,low:11,hum:52,wind:2.9,rain:5},
+  {name:'新潟',w:'rainy',temp:6,high:9,low:3,hum:75,wind:4.2,rain:65},
+];
+const wTypes=['sunny','partlyCloudy','cloudy','rainy','sunny','partlyCloudy','cloudy','sunny'];
+let sel=0;
+function genForecast(city){
+  const hours=[];const base=city.temp;
+  for(let h=6;h<=21;h+=3){
+    const diff=Math.sin((h-6)/15*Math.PI)*4-2+Math.random()*2;
+    const t=Math.round(base+diff);
+    const wi=wTypes[(cities.indexOf(city)+h)%wTypes.length];
+    hours.push({time:`${h}:00`,temp:t,w:wi});
+  }
+  return hours;
+}
+function renderCurrent(){
+  const c=cities[sel];const w=W[c.w];
+  document.getElementById('current').innerHTML=`
+    <div class="city-name">${c.name}</div>
+    <div class="big-emoji">${w.emoji}</div>
+    <div class="big-temp">${c.temp}°C</div>
+    <div class="big-desc">${w.desc}</div>
+    <div class="detail-row">
+      <div class="detail-item"><div class="detail-icon">🌡️</div><div class="detail-val">${c.high}°/${c.low}°</div><div class="detail-label">最高/最低</div></div>
+      <div class="detail-item"><div class="detail-icon">💧</div><div class="detail-val">${c.hum}%</div><div class="detail-label">湿度</div></div>
+      <div class="detail-item"><div class="detail-icon">💨</div><div class="detail-val">${c.wind}m/s</div><div class="detail-label">風速</div></div>
+      <div class="detail-item"><div class="detail-icon">🌂</div><div class="detail-val">${c.rain}%</div><div class="detail-label">降水確率</div></div>
+    </div>`;
+  const fc=genForecast(c);
+  document.getElementById('forecast').innerHTML=fc.map(f=>`
+    <div class="forecast-item">
+      <div class="forecast-time">${f.time}</div>
+      <div class="forecast-emoji">${W[f.w].emoji}</div>
+      <div class="forecast-temp">${f.temp}°</div>
+    </div>`).join('');
+}
+function renderCities(){
+  document.getElementById('cities').innerHTML=cities.map((c,i)=>`
+    <div class="city-card${i===sel?' active':''}" onclick="sel=${i};renderCurrent();renderCities()">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-emoji">${W[c.w].emoji}</div>
+      <div class="cc-temp">${c.temp}°C</div>
+      <div class="cc-desc">${W[c.w].desc}</div>
+    </div>`).join('');
+}
+renderCurrent();renderCities();
+</script>
+</body>
+</html>
