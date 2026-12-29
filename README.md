@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する絵文字天気予報アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/emoji-weather-jp/
+
+## ライセンス
+
+[MIT License](LICENSE)
